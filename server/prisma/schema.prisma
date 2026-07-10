@@ -1,0 +1,283 @@
+// EcomSaarthi data model
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Auth ----------
+model User {
+  id           String                  @id @default(auto()) @map("_id") @db.ObjectId
+  email        String                  @unique
+  passwordHash String
+  name         String
+  business     String?
+  phone        String?
+  gstNumber    String?
+  createdAt    DateTime                @default(now())
+  connections  MarketplaceConnection[]
+}
+
+// ---------- Overview (ReportBot) ----------
+model ChannelStat {
+  id         String @id @default(auto()) @map("_id") @db.ObjectId
+  channel    String
+  emoji      String @default("")
+  orders     Int
+  gmv        Int
+  returns    Int
+  returnsPct Float
+  netRevenue Int
+  margin     Float
+  sort       Int    @default(0)
+}
+
+model TopProduct {
+  id         String @id @default(auto()) @map("_id") @db.ObjectId
+  rank       Int
+  name       String
+  category   String
+  units      Int
+  revenue    Int
+  returnRate Float
+  margin     Float
+}
+
+model RevenuePoint {
+  id      String @id @default(auto()) @map("_id") @db.ObjectId
+  channel String // amazon | flipkart | meesho
+  day     Int // 1..30
+  amount  Int
+}
+
+// Generic KPI card (used by Overview + DeliveryScore)
+model Kpi {
+  id       String  @id @default(auto()) @map("_id") @db.ObjectId
+  module   String // overview | delivery
+  name     String
+  value    Float
+  prefix   String  @default("")
+  suffix   String  @default("")
+  decimals Int     @default(0)
+  delta    Float
+  up       Boolean
+  bad      Boolean @default(false)
+  spark    String // JSON array
+  tip      String
+  sort     Int     @default(0)
+
+  @@index([module])
+}
+
+// ---------- Profit Compass ----------
+model SkuProfit {
+  id      String @id @default(auto()) @map("_id") @db.ObjectId
+  name    String
+  channel String
+  gross   Int
+  fee     Int
+  ship    Int
+  returns Int
+  ads     Int
+  cogs    Int
+  net     Int
+  margin  Float
+}
+
+// ---------- StockRadar ----------
+model InventoryItem {
+  id        String @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  channel   String
+  stock     Int
+  dailySales Int
+  dir       Int // days of inventory remaining
+  unitCost  Int
+}
+
+// ---------- ReturnIQ ----------
+model ReturnReason {
+  id       String @id @default(auto()) @map("_id") @db.ObjectId
+  reason   String
+  returns  Int
+  share    Float
+  recovery Float
+  lost     Int
+  fixable  String // yes | partial | no
+  color    String
+  sort     Int    @default(0)
+}
+
+model ReturnSku {
+  id      String @id @default(auto()) @map("_id") @db.ObjectId
+  name    String
+  channel String
+  sold    Int
+  returns Int
+  rate    Float
+  reason  String
+  action  String
+  fix     String
+}
+
+model Courier {
+  id           String @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  shipments    Int
+  delivered    Int
+  deliveredPct Float
+  avgDays      Float
+  rtoRate      Float
+  damagePct    Float
+  score        Int
+  stars        Int
+  recommendation String
+  scoreClass   String // good | avg | poor
+  sort         Int    @default(0)
+}
+
+// ---------- DeliveryScore ----------
+model Zone {
+  id      String @id @default(auto()) @map("_id") @db.ObjectId
+  name    String
+  rto     Float
+  avgDays Float
+  status  String
+  cls     String // good | avg | poor
+  sort    Int    @default(0)
+}
+
+model Ndr {
+  id       String  @id @default(auto()) @map("_id") @db.ObjectId
+  orderId  String
+  product  String
+  pin      String
+  courier  String
+  attempt  String
+  reason   String
+  action   String
+  urgent   Boolean @default(false)
+}
+
+// ---------- PriceGuard ----------
+model PricingItem {
+  id       String  @id @default(auto()) @map("_id") @db.ObjectId
+  name     String
+  yourPrice Int
+  compMin  Int
+  buyBox   Boolean
+  gap      Int
+  impact   String
+  action   String
+  newPrice Int
+  status   String // Overpriced | Underpriced | Good
+  sort     Int     @default(0)
+}
+
+model PricingRule {
+  id      String  @id @default(auto()) @map("_id") @db.ObjectId
+  title   String
+  body    String
+  tag     String
+  active  Boolean @default(true)
+  sort     Int     @default(0)
+}
+
+// ---------- FestivalPlanner ----------
+model FestivalEvent {
+  id      String @id @default(auto()) @map("_id") @db.ObjectId
+  name    String
+  dates   String
+  days    Int
+  urgency String // red | orange | green
+  pos     Float
+  sort    Int    @default(0)
+}
+
+model EventRoi {
+  id        String @id @default(auto()) @map("_id") @db.ObjectId
+  event     String
+  date      String
+  planned   Int
+  actual    Int
+  variance  Float
+  returnRate Float
+  profit    Int
+  sort      Int    @default(0)
+}
+
+// ---------- OmniView ----------
+model Pillar {
+  id     String @id @default(auto()) @map("_id") @db.ObjectId
+  name   String
+  score  Int
+  color  String
+  status String
+  sort   Int    @default(0)
+}
+
+model ChannelPL {
+  id         String @id @default(auto()) @map("_id") @db.ObjectId
+  channel    String
+  gmv        Int
+  netRevenue Int
+  adSpend    Int
+  netProfit  Int
+  margin     Float
+  sort       Int    @default(0)
+}
+
+model CustomerCity {
+  id    String @id @default(auto()) @map("_id") @db.ObjectId
+  rank  Int
+  name  String
+  value Int
+}
+
+model Allocation {
+  id       String @id @default(auto()) @map("_id") @db.ObjectId
+  name     String
+  total    Int
+  amazon   Int
+  flipkart Int
+  meesho   Int
+  d2c      Int
+  reason   String
+  sort     Int    @default(0)
+}
+
+model AiInsight {
+  id       String @id @default(auto()) @map("_id") @db.ObjectId
+  priority String // urgent | today | opp
+  label    String
+  text     String
+  action   String
+  sort     Int    @default(0)
+}
+
+model Notification {
+  id    String @id @default(auto()) @map("_id") @db.ObjectId
+  color String
+  text  String
+  time  String
+  sort  Int    @default(0)
+}
+
+// ---------- Integrations ----------
+model MarketplaceConnection {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  user        User      @relation(fields: [userId], references: [id])
+  userId      String    @db.ObjectId
+  platform    String // amazon | flipkart | meesho | shopify
+  status      String    @default("disconnected") // connected | disconnected | pending
+  connectedAt DateTime?
+  lastSyncAt  DateTime?
+  meta        String? // JSON: non-secret connection metadata
+
+  @@unique([userId, platform])
+}

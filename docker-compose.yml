@@ -1,0 +1,36 @@
+version: "3.9"
+
+# EcomSaarthi — local infrastructure
+# Runs PostgreSQL so you don't need to install a database manually.
+# Start with:  docker compose up -d
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: ecomsaarthi-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ecomsaarthi
+      POSTGRES_PASSWORD: ecomsaarthi_secret
+      POSTGRES_DB: ecomsaarthi
+    ports:
+      - "5432:5432"
+    volumes:
+      - ecomsaarthi_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecomsaarthi -d ecomsaarthi"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Optional web UI for the database at http://localhost:8081
+  adminer:
+    image: adminer:latest
+    container_name: ecomsaarthi-adminer
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    depends_on:
+      - db
+
+volumes:
+  ecomsaarthi_pgdata:
