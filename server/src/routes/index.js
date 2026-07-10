@@ -3,6 +3,8 @@ const { requireAuth } = require('../middleware/auth');
 const auth = require('../controllers/auth.controller');
 const data = require('../controllers/data.controller');
 const integrations = require('../controllers/integrations.controller');
+const actions = require('../controllers/actions.controller');
+const otp = require('../controllers/otp.controller');
 
 const router = express.Router();
 
@@ -30,5 +32,34 @@ router.get('/integrations', requireAuth, integrations.list);
 router.post('/integrations/:platform/connect', requireAuth, integrations.connect);
 router.post('/integrations/:platform/disconnect', requireAuth, integrations.disconnect);
 router.get('/integrations/:platform/sync', requireAuth, integrations.sync);
+
+// --- StockRadar actions (protected) ---
+router.get('/inventory/reorders', requireAuth, actions.listReorders);
+router.post('/inventory/reorders', requireAuth, actions.createReorder);
+
+// --- PriceGuard actions (protected) ---
+router.patch('/pricing/rules/:id', requireAuth, actions.toggleRule);
+router.post('/pricing/items/:id/apply', requireAuth, actions.applyPrice);
+
+// --- DeliveryScore actions (protected) ---
+router.post('/delivery/ndr/:orderId/action', requireAuth, actions.ndrAction);
+
+// --- OmniView actions (protected) ---
+router.patch('/omniview/insights/:id', requireAuth, actions.setInsightDone);
+
+// --- Settings (protected) ---
+router.get('/settings/thresholds', requireAuth, actions.getThresholds);
+router.put('/settings/thresholds', requireAuth, actions.updateThresholds);
+router.put('/settings/account', requireAuth, actions.updateAccount);
+router.get('/settings/alerts', requireAuth, actions.getAlerts);
+router.put('/settings/alerts/:key', requireAuth, actions.updateAlert);
+
+// --- Billing (protected) ---
+router.post('/billing/upgrade', requireAuth, actions.upgradePlan);
+router.get('/billing/invoice', requireAuth, actions.getInvoice);
+
+// --- OTP verification (protected) ---
+router.post('/otp/request', requireAuth, otp.requestOtp);
+router.post('/otp/verify', requireAuth, otp.verifyOtp);
 
 module.exports = router;

@@ -17,6 +17,7 @@ function publicUser(u) {
     business: u.business,
     phone: u.phone,
     gstNumber: u.gstNumber,
+    plan: u.plan,
   };
 }
 

@@ -12,6 +12,7 @@
 <!-- Libraries -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
 
 <!-- EcomSaarthi API client -->
 <script src="js/config.js"></script>
@@ -2932,6 +2933,110 @@
     outline-offset: -2px;
   }
 
+  /* ===================== DROPDOWN ===================== */
+  .dropdown {
+    position: relative;
+    display: inline-flex;
+  }
+  .dropdown-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 220px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    padding: var(--space-2);
+    z-index: 60;
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .dropdown-menu.open {
+    display: flex;
+  }
+  .dropdown-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    color: var(--color-text);
+    text-align: left;
+    width: 100%;
+    transition: background var(--transition);
+    cursor: pointer;
+    background: transparent;
+    border: none;
+  }
+  .dropdown-item:hover {
+    background: var(--color-surface-2);
+  }
+  .dropdown-item.active {
+    color: var(--color-accent);
+    font-weight: 600;
+    background: rgba(249, 115, 22, 0.08);
+  }
+  .dropdown-item .check {
+    width: 14px;
+    height: 14px;
+    opacity: 0;
+  }
+  .dropdown-item.active .check {
+    opacity: 1;
+  }
+  .dropdown-divider {
+    height: 1px;
+    background: var(--color-border);
+    margin: var(--space-2) 0;
+  }
+  .dropdown-custom {
+    padding: var(--space-2) var(--space-3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .dropdown-custom label {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    font-weight: 500;
+    text-align: left;
+  }
+  .dropdown-custom-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .dropdown-custom input[type="date"] {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 8px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+  }
+  .dropdown-custom input[type="date"]:focus {
+    border-color: var(--color-accent);
+  }
+  .dropdown-custom button.btn-apply {
+    background: var(--color-accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 4px 8px;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    cursor: pointer;
+    align-self: flex-end;
+  }
+
   /* Analytics Sub Tabs & Layout */
   .analytics-tabs-container {
     display: flex;
@@ -3136,10 +3241,33 @@
           </div>
         </div>
         <div class="page-actions">
-          <button class="btn btn-ghost" id="dateRangeBtn">
-            <i data-lucide="calendar"></i> Last 30 Days
-            <i data-lucide="chevron-down"></i>
-          </button>
+          <div class="dropdown" id="dateRangeDropdown">
+            <button class="btn btn-ghost" id="dateRangeBtn">
+              <i data-lucide="calendar"></i> <span id="dateRangeLabel">Last 30 Days</span>
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="dropdown-menu" id="dateRangeMenu">
+              <button class="dropdown-item" data-range="7">
+                <span>Last 7 Days</span><i data-lucide="check" class="check"></i>
+              </button>
+              <button class="dropdown-item" data-range="14">
+                <span>Last 14 Days</span><i data-lucide="check" class="check"></i>
+              </button>
+              <button class="dropdown-item active" data-range="30">
+                <span>Last 30 Days</span><i data-lucide="check" class="check"></i>
+              </button>
+              <div class="dropdown-divider"></div>
+              <div class="dropdown-custom">
+                <label>Custom range</label>
+                <div class="dropdown-custom-row">
+                  <input type="date" id="customFrom" />
+                  <span style="color:var(--color-text-muted); font-size:12px">to</span>
+                  <input type="date" id="customTo" />
+                </div>
+                <button class="btn-xs btn-apply" id="applyCustomRange" style="align-self:flex-end">Apply</button>
+              </div>
+            </div>
+          </div>
           <button class="btn btn-primary" id="exportBtn">
             <i data-lucide="download"></i> Export Report
           </button>
@@ -4913,12 +5041,35 @@ npm run db:reset      <span style="color:var(--color-text-faint)"># poora DB res
   }
   let apiTrend = null; // populated from the API when live
   let apiChannelPL = null; // OmniView channel P&L from the API
+  let currentTrendData = null; // full 30-day {amazon, flipkart, meesho} — source of truth for export + range slicing
+  let selectedRangeDays = 30; // how many of the most recent days are shown/exported
+
+  // Real calendar dates for the 30-day window: day 30 = today, day 1 = today-29
+  function trendDateForDay(dayNum) {
+    const d = new Date();
+    d.setDate(d.getDate() - (30 - dayNum));
+    return d;
+  }
+  function fmtDate(d) {
+    return d.toISOString().slice(0, 10);
+  }
+
   function buildRevenueChart() {
     const ctx = $('#revenueChart');
-    const labels = Array.from({ length: 30 }, (_, i) => 'Day ' + (i + 1));
-    const amazon = apiTrend?.amazon?.length ? apiTrend.amazon : genSeries(23000, 0.9, 20, 0.9, 11);
-    const flipkart = apiTrend?.flipkart?.length ? apiTrend.flipkart : genSeries(15000, 0.88, 20, 0.8, 29);
-    const meesho = apiTrend?.meesho?.length ? apiTrend.meesho : genSeries(6000, 0.85, 20, 0.7, 47);
+    if (!currentTrendData) {
+      currentTrendData = {
+        amazon: apiTrend?.amazon?.length ? apiTrend.amazon : genSeries(23000, 0.9, 20, 0.9, 11),
+        flipkart: apiTrend?.flipkart?.length ? apiTrend.flipkart : genSeries(15000, 0.88, 20, 0.8, 29),
+        meesho: apiTrend?.meesho?.length ? apiTrend.meesho : genSeries(6000, 0.85, 20, 0.7, 47),
+      };
+    }
+    const n = Math.min(Math.max(selectedRangeDays, 1), 30);
+    const startDay = 30 - n + 1;
+    const dayNums = Array.from({ length: n }, (_, i) => startDay + i);
+    const labels = dayNums.map((d) => trendDateForDay(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }));
+    const amazon = dayNums.map((d) => currentTrendData.amazon[d - 1]);
+    const flipkart = dayNums.map((d) => currentTrendData.flipkart[d - 1]);
+    const meesho = dayNums.map((d) => currentTrendData.meesho[d - 1]);
     if (revenueChart) revenueChart.destroy();
     revenueChart = new Chart(ctx, {
       type: 'line',
@@ -5606,18 +5757,101 @@ npm run db:reset      <span style="color:var(--color-text-faint)"># poora DB res
 
   /* ===================== TOOLTIP ===================== */
   const tooltip = $('#tooltip');
-  document.addEventListener('mouseover', (e) => {
-    const card = e.target.closest('.kpi-card');
-    if (card && card.dataset.tip) {
-      tooltip.textContent = card.dataset.tip;
-      const r = card.getBoundingClientRect();
-      tooltip.style.left = Math.min(r.left, window.innerWidth - 260) + 'px';
-      tooltip.style.top = r.bottom + 8 + 'px';
-      tooltip.classList.add('show');
+
+
+  /* ===================== REAL EXCEL EXPORT ===================== */
+  function downloadWorkbook(sheets, fileName) {
+    const wb = XLSX.utils.book_new();
+    sheets.forEach(([name, rows]) => {
+      const ws = XLSX.utils.json_to_sheet(rows);
+      ws['!cols'] = Object.keys(rows[0] || {}).map((k) => ({
+        wch: Math.max(k.length, ...rows.map((r) => String(r[k] ?? '').length)) + 2,
+      }));
+      XLSX.utils.book_append_sheet(wb, ws, name.slice(0, 31));
+    });
+    XLSX.writeFile(wb, fileName);
+  }
+
+  function exportOverviewExcel() {
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    const kpiRows = KPIS.map((k) => ({
+      Metric: k.name,
+      Value: (k.prefix || '') + (k.decimals ? k.value.toFixed(k.decimals) : Math.round(k.value).toLocaleString('en-IN')) + (k.suffix || ''),
+      'Delta %': k.delta,
+      Trend: k.up ? 'Up' : 'Down',
+    }));
+    const channelRows = channelData.map((c) => ({
+      Channel: c.channel.replace(/^\S+\s/, ''),
+      Orders: c.orders,
+      GMV: c.gmv,
+      Returns: c.returns,
+      'Returns %': c.returnsPct,
+      'Net Revenue': c.net,
+      'Net Margin %': c.margin,
+    }));
+    const productRows = productData.map((p) => ({
+      Rank: p.rank,
+      Product: p.name,
+      Category: p.category,
+      'Units Sold': p.units,
+      Revenue: p.revenue,
+      'Return Rate %': p.returnRate,
+      'Margin %': p.margin,
+    }));
+    const sheets = [
+      ['KPIs', kpiRows],
+      ['Channels', channelRows],
+      ['Top Products', productRows],
+    ];
+    if (currentTrendData) {
+      const n = Math.min(Math.max(selectedRangeDays, 1), 30);
+      const startDay = 30 - n + 1;
+      const trendRows = Array.from({ length: n }, (_, i) => {
+        const day = startDay + i;
+        return {
+          Date: fmtDate(trendDateForDay(day)),
+          Amazon: currentTrendData.amazon[day - 1],
+          Flipkart: currentTrendData.flipkart[day - 1],
+          Meesho: currentTrendData.meesho[day - 1],
+        };
+      });
+      sheets.push(['Revenue Trend', trendRows]);
     }
-  });
-  document.addEventListener('mouseout', (e) => {
-    if (e.target.closest('.kpi-card')) tooltip.classList.remove('show');
+    downloadWorkbook(sheets, `EcomSaarthi_Overview_${dateStamp}.xlsx`);
+  }
+
+  function exportProfitExcel() {
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    const rows = SKUS.map((s) => ({
+      Product: s.name,
+      Channel: s.channel,
+      'Gross Rev/unit': s.gross,
+      'Marketplace Fee': s.fee,
+      Shipping: s.ship,
+      Returns: s.returns,
+      'Ad Spend': s.ads,
+      COGS: s.cogs,
+      'Net Profit': s.net,
+      'Net Margin %': s.margin,
+      Status: statusOf(s.margin).label.replace(/^\S+\s/, ''),
+    }));
+    downloadWorkbook([['SKU P&L', rows]], `EcomSaarthi_ProfitCompass_${dateStamp}.xlsx`);
+  }
+
+  /* ===================== DROPDOWNS ===================== */
+  function closeAllDropdowns(except) {
+    $$('.dropdown-menu').forEach((m) => {
+      if (m.id !== except) m.classList.remove('open');
+    });
+  }
+  function toggleDropdown(menuId) {
+    const menu = $('#' + menuId);
+    const wasOpen = menu.classList.contains('open');
+    closeAllDropdowns();
+    menu.classList.toggle('open', !wasOpen);
+  }
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.dropdown')) closeAllDropdowns();
   });
 
   /* ===================== EVENT WIRING ===================== */
@@ -5633,14 +5867,70 @@ npm run db:reset      <span style="color:var(--color-text-faint)"># poora DB res
     this.style.pointerEvents = 'none';
     lucide.createIcons();
     setTimeout(() => {
+      exportOverviewExcel();
       this.innerHTML = orig;
       this.style.pointerEvents = '';
       lucide.createIcons();
-      showToast('📥 Report downloaded successfully');
-    }, 1500);
+      showToast('📥 Excel report downloaded successfully');
+    }, 600);
   });
-  $('#exportBtn2').addEventListener('click', () => showToast('📥 P&L exported successfully'));
-  $('#dateRangeBtn').addEventListener('click', () => showToast('📅 Showing Last 30 Days'));
+
+  $('#exportBtn2').addEventListener('click', function () {
+    const orig = this.innerHTML;
+    this.innerHTML = '<i data-lucide="loader"></i> Preparing…';
+    this.style.pointerEvents = 'none';
+    lucide.createIcons();
+    setTimeout(() => {
+      exportProfitExcel();
+      this.innerHTML = orig;
+      this.style.pointerEvents = '';
+      lucide.createIcons();
+      showToast('📥 P&L Excel exported successfully');
+    }, 600);
+  });
+
+  // Date range dropdown
+  $('#dateRangeBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleDropdown('dateRangeMenu');
+  });
+  $$('#dateRangeMenu [data-range]').forEach((item) => {
+    item.addEventListener('click', () => {
+      selectedRangeDays = parseInt(item.dataset.range, 10);
+      $$('#dateRangeMenu [data-range]').forEach((i) => i.classList.remove('active'));
+      item.classList.add('active');
+      const label = item.querySelector('span').textContent;
+      $('#dateRangeLabel').textContent = label;
+      $('#revenueChartTitle').textContent = 'Daily Revenue Trend — ' + label;
+      buildRevenueChart();
+      closeAllDropdowns();
+    });
+  });
+  // Custom date range — real calendar inputs, clamped to the available 30-day window
+  (function initCustomRange() {
+    const from = $('#customFrom'), to = $('#customTo');
+    const minD = fmtDate(trendDateForDay(1)), maxD = fmtDate(trendDateForDay(30));
+    [from, to].forEach((inp) => { inp.min = minD; inp.max = maxD; });
+    to.value = maxD;
+    from.value = fmtDate(trendDateForDay(1));
+  })();
+  $('#applyCustomRange').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const from = new Date($('#customFrom').value);
+    const to = new Date($('#customTo').value);
+    if (isNaN(from) || isNaN(to) || from > to) {
+      showToast('⚠️ Please choose a valid date range');
+      return;
+    }
+    const days = Math.min(30, Math.max(1, Math.round((to - from) / 86400000) + 1));
+    selectedRangeDays = days;
+    $$('#dateRangeMenu [data-range]').forEach((i) => i.classList.remove('active'));
+    const label = `${from.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} – ${to.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`;
+    $('#dateRangeLabel').textContent = label;
+    $('#revenueChartTitle').textContent = 'Daily Revenue Trend — ' + label;
+    buildRevenueChart();
+    closeAllDropdowns();
+  });
 
   // Channel filter chips
   $$('[data-channel-filter]').forEach((chip) => {

@@ -19,6 +19,7 @@ model User {
   business     String?
   phone        String?
   gstNumber    String?
+  plan         String                  @default("Growth")
   createdAt    DateTime                @default(now())
   connections  MarketplaceConnection[]
 }
@@ -280,4 +281,49 @@ model MarketplaceConnection {
   meta        String? // JSON: non-secret connection metadata
 
   @@unique([userId, platform])
+}
+
+// ---------- Actionable features (StockRadar / PriceGuard / Settings) ----------
+model ReorderRequest {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  product   String
+  quantity  Int
+  cost      Int
+  urgent    Boolean  @default(false)
+  status    String   @default("Requested") // Requested | Ordered | Received
+  createdAt DateTime @default(now())
+}
+
+model AlertThreshold {
+  id           String @id @default(auto()) @map("_id") @db.ObjectId
+  userId       String @unique @db.ObjectId
+  criticalDays Int    @default(7)
+  reorderDays  Int    @default(14)
+}
+
+model AlertPreference {
+  id      String  @id @default(auto()) @map("_id") @db.ObjectId
+  userId  String  @db.ObjectId
+  key     String // whatsapp | stockout | buybox | returnSpike | festival | priceDrops | weeklyReport
+  label   String
+  sub     String
+  enabled Boolean @default(true)
+
+  @@unique([userId, key])
+}
+
+model NdrAction {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  orderId   String
+  action    String
+  createdAt DateTime @default(now())
+}
+
+model OtpVerification {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  phone     String
+  codeHash  String
+  expiresAt DateTime
+  verified  Boolean  @default(false)
 }
