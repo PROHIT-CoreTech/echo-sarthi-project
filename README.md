@@ -166,15 +166,47 @@ Every module already has a working endpoint, so no backend changes are needed.
 
 ---
 
-## Common commands
+## Build and Run Reference
 
-```bash
-npm run dev            # start with auto-reload (nodemon)
-npm start              # start (production)
-npm run prisma:seed    # re-seed the database
-npm run db:reset       # drop, re-migrate, and re-seed
-npx prisma studio      # visual DB editor at http://localhost:5555
-```
+All backend and database commands must be executed from the `server/` directory:
+
+### 1. Build and Setup Commands
+*   **Install dependencies:**
+    ```bash
+    npm install
+    ```
+*   **Generate Prisma Client:**
+    ```bash
+    npm run prisma:generate
+    ```
+*   **Push Schema to MongoDB & Seed Database:**
+    ```bash
+    npm run db:setup
+    ```
+
+### 2. Run Commands
+*   **Start in Development Mode (Nodemon auto-reload):**
+    ```bash
+    npm run dev
+    ```
+*   **Start in Production Mode:**
+    ```bash
+    npm start
+    ```
+
+### 3. Utility Commands
+*   **Reset MongoDB Collections & Re-seed:**
+    ```bash
+    npm run db:reset
+    ```
+*   **Re-run Seed Script:**
+    ```bash
+    npm run prisma:seed
+    ```
+*   **Open Prisma Studio (Visual DB Browser):**
+    ```bash
+    npx prisma studio
+    ```
 
 ---
 
