@@ -7,7 +7,7 @@ JWT auth, and marketplace API integration adapters.
 ```
 Frontend  →  Vanilla JS dashboard (9 modules) + login page
 Backend   →  Node.js + Express REST API
-Database  →  PostgreSQL (via Prisma ORM)
+Database  →  MongoDB (via Prisma ORM)
 Auth      →  JWT (bcrypt-hashed passwords)
 Charts    →  Chart.js  |  Icons: Lucide  |  Fonts: Satoshi + Inter
 ```
@@ -48,11 +48,8 @@ ECOM SARTHI/
 
 ## Prerequisites
 
-- **Node.js 18+** and npm — that's it.
-
-The app uses **SQLite by default**, so there's **no database to install** and no
-Docker required. (Want PostgreSQL for production? See "Switch to PostgreSQL" below —
-a `docker-compose.yml` is already included.)
+- **Node.js 18+** and npm.
+- **MongoDB** (local server running or a cloud-hosted MongoDB Atlas database).
 
 ---
 
@@ -61,13 +58,15 @@ a `docker-compose.yml` is already included.)
 ```bash
 # 1. Configure the backend
 cd server
-copy .env.example .env         # macOS/Linux: cp .env.example .env
+cp .env.example .env           # on Windows: copy .env.example .env
+
+# MAKE SURE: Update the DATABASE_URL inside server/.env with your MongoDB credentials!
 
 # 2. Install dependencies
 npm install
 
-# 3. Create the tables and load demo data
-npm run db:setup               # runs prisma migrate + seed
+# 3. Initialize MongoDB collections and load seed demo data
+npm run db:setup               # runs prisma db push + seed
 
 # 4. Start the server (serves API + the dashboard)
 npm run dev
@@ -90,20 +89,15 @@ database `ecomsaarthi`.
 
 ---
 
-## Switch to PostgreSQL (optional, for production)
+## MongoDB Connection Setup
 
-1. In `server/prisma/schema.prisma`, change `provider = "sqlite"` →
-   `provider = "postgresql"`.
-2. Start PostgreSQL (from the project root): `docker compose up -d`
-   *(or use a hosted DB like Neon / Supabase / Railway).*
-3. In `server/.env`, set the Postgres URL (commented example is already there):
+1. Locate `server/.env` and update `DATABASE_URL` with your connection URI:
+   *   **Local MongoDB:** `mongodb://localhost:27017/ecomsaarthi`
+   *   **MongoDB Atlas:** `mongodb+srv://<username>:<password>@cluster0.mongodb.net/ecomsaarthi?retryWrites=true&w=majority`
+2. Run database sync and seed:
+   ```bash
+   npm run db:setup
    ```
-   DATABASE_URL="postgresql://ecomsaarthi:ecomsaarthi_secret@localhost:5432/ecomsaarthi?schema=public"
-   ```
-4. Re-create the schema and data: `npm run db:setup`
-
-Optional: browse the DB at **http://localhost:8081** (Adminer, included in
-`docker-compose.yml`).
 
 ---
 
