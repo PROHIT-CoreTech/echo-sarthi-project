@@ -2931,6 +2931,128 @@
     outline: 2px solid var(--color-accent);
     outline-offset: -2px;
   }
+
+  /* Analytics Sub Tabs & Layout */
+  .analytics-tabs-container {
+    display: flex;
+    gap: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: var(--space-3);
+    margin-bottom: var(--space-4);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .analytics-tabs-container::-webkit-scrollbar {
+    display: none;
+  }
+  .analytics-tab {
+    padding: 8px 16px;
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    transition: all var(--transition);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .analytics-tab:hover {
+    color: var(--color-text);
+    background: var(--color-surface-2);
+  }
+  .analytics-tab.active {
+    color: var(--color-accent);
+    background: rgba(249, 115, 22, 0.1);
+    border-color: rgba(249, 115, 22, 0.2);
+  }
+
+  .subpage {
+    display: none;
+  }
+  .subpage.active {
+    display: block;
+  }
+
+  /* Two Column Layouts */
+  .analytics-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+
+  /* Heatmap Grid */
+  .zone-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-3);
+  }
+  .zone-card {
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    text-align: center;
+  }
+  .zone-name {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .zone-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: var(--space-2) 0;
+  }
+
+  /* Action alerts */
+  .action-alerts-feed {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .alert-card {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    border-left: 4px solid var(--color-border);
+    background: var(--color-surface-2);
+  }
+  .alert-card.urgent {
+    border-left-color: var(--color-error);
+    background: rgba(239, 68, 68, 0.05);
+  }
+  .alert-card.warning {
+    border-left-color: var(--color-warning);
+    background: rgba(245, 158, 11, 0.05);
+  }
+  .alert-card.info {
+    border-left-color: var(--color-accent);
+    background: rgba(249, 115, 22, 0.05);
+  }
+  .alert-badge {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  .alert-badge.urgent {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--color-error);
+  }
+  .alert-badge.warning {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--color-warning);
+  }
+  .alert-badge.info {
+    background: rgba(249, 115, 22, 0.1);
+    color: var(--color-accent);
+  }
 </style>
 
 <!-- ===================== SKELETON LOADER ===================== -->
@@ -3024,92 +3146,343 @@
         </div>
       </div>
 
-      <!-- KPI CARDS -->
-      <div class="kpi-grid" id="kpiGrid"></div>
+      <!-- ANALYTICS SUB TABS -->
+      <div class="analytics-tabs-container">
+        <button class="analytics-tab active" data-subtab="executive">Executive Summary</button>
+        <button class="analytics-tab" data-subtab="geography">Geography</button>
+        <button class="analytics-tab" data-subtab="category">Category</button>
+        <button class="analytics-tab" data-subtab="brand">Brand</button>
+        <button class="analytics-tab" data-subtab="platforms">Platforms</button>
+        <button class="analytics-tab" data-subtab="trends">Trends</button>
+        <button class="analytics-tab" data-subtab="actions">Action Center</button>
+      </div>
 
-      <!-- REVENUE TREND CHART -->
-      <div class="card section-gap">
-        <div class="card-header">
-          <h3>Daily Revenue Trend — Last 30 Days</h3>
-          <span class="hint">Amazon · Flipkart · Meesho</span>
+      <!-- SUBPAGE: EXECUTIVE SUMMARY -->
+      <div class="subpage active" id="subpage-executive">
+        <!-- KPI CARDS -->
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <!-- REVENUE TREND CHART -->
+        <div class="card section-gap">
+          <div class="card-header">
+            <h3>Daily Revenue Trend — Last 30 Days</h3>
+            <span class="hint">Amazon · Flipkart · Meesho</span>
+          </div>
+          <div class="card-body">
+            <div class="chart-box">
+              <canvas id="revenueChart"></canvas>
+            </div>
+          </div>
         </div>
-        <div class="card-body">
-          <div class="chart-box">
-            <canvas id="revenueChart"></canvas>
+
+        <!-- CHANNEL TABLE -->
+        <div class="card section-gap">
+          <div class="card-header">
+            <h3>Revenue by Channel — Last 30 Days</h3>
+            <span class="hint">Click a column header to sort</span>
+          </div>
+          <div class="table-wrap">
+            <table id="channelTable">
+              <thead>
+                <tr>
+                  <th data-key="channel" data-type="str" class="sortable">
+                    Channel <span class="sort-ind"></span>
+                  </th>
+                  <th data-key="orders" data-type="num" class="sortable num">
+                    Orders <span class="sort-ind"></span>
+                  </th>
+                  <th data-key="gmv" data-type="num" class="sortable num">
+                    GMV <span class="sort-ind"></span>
+                  </th>
+                  <th data-key="returns" data-type="num" class="sortable num">
+                    Returns <span class="sort-ind"></span>
+                  </th>
+                  <th data-key="net" data-type="num" class="sortable num">
+                    Net Revenue <span class="sort-ind"></span>
+                  </th>
+                  <th data-key="margin" data-type="num" class="sortable num">
+                    Net Margin % <span class="sort-ind"></span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="channelTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TOP PRODUCTS TABLE -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Top 10 Products by Revenue</h3>
+            <span class="hint">Return rate &gt; 10% flagged red · Margin &gt; 70% green</span>
+          </div>
+          <div class="table-wrap">
+            <table id="productsTable">
+              <thead>
+                <tr>
+                  <th data-key="rank" data-type="num" class="sortable">
+                    Rank <span class="sort-ind"></span>
+                  </th>
+                  <th data-key="name" data-type="str" class="sortable">
+                    Product Name <span class="sort-ind"></span>
+                  </th>
+                  <th data-key="category" data-type="str" class="sortable">
+                    Category <span class="sort-ind"></span>
+                  </th>
+                  <th data-key="units" data-type="num" class="sortable num">
+                    Units Sold <span class="sort-ind"></span>
+                  </th>
+                  <th data-key="revenue" data-type="num" class="sortable num">
+                    Revenue <span class="sort-ind"></span>
+                  </th>
+                  <th data-key="returnRate" data-type="num" class="sortable num">
+                    Return Rate <span class="sort-ind"></span>
+                  </th>
+                  <th data-key="margin" data-type="num" class="sortable num">
+                    Margin % <span class="sort-ind"></span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="productsTableBody"></tbody>
+            </table>
           </div>
         </div>
       </div>
 
-      <!-- CHANNEL TABLE -->
-      <div class="card section-gap">
-        <div class="card-header">
-          <h3>Revenue by Channel — Last 30 Days</h3>
-          <span class="hint">Click a column header to sort</span>
-        </div>
-        <div class="table-wrap">
-          <table id="channelTable">
-            <thead>
-              <tr>
-                <th data-key="channel" data-type="str" class="sortable">
-                  Channel <span class="sort-ind"></span>
-                </th>
-                <th data-key="orders" data-type="num" class="sortable num">
-                  Orders <span class="sort-ind"></span>
-                </th>
-                <th data-key="gmv" data-type="num" class="sortable num">
-                  GMV <span class="sort-ind"></span>
-                </th>
-                <th data-key="returns" data-type="num" class="sortable num">
-                  Returns <span class="sort-ind"></span>
-                </th>
-                <th data-key="net" data-type="num" class="sortable num">
-                  Net Revenue <span class="sort-ind"></span>
-                </th>
-                <th data-key="margin" data-type="num" class="sortable num">
-                  Net Margin % <span class="sort-ind"></span>
-                </th>
-              </tr>
-            </thead>
-            <tbody id="channelTableBody"></tbody>
-          </table>
+      <!-- SUBPAGE: GEOGRAPHY -->
+      <div class="subpage" id="subpage-geography">
+        <div class="analytics-grid-2">
+          <!-- TOP CITIES CHART -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Top Cities by Sales Volume</h3>
+              <span class="hint">Distribution of orders across major hubs</span>
+            </div>
+            <div class="card-body">
+              <div class="chart-box">
+                <canvas id="geoCitiesChart"></canvas>
+              </div>
+            </div>
+          </div>
+          <!-- REGIONAL HEATMAP GRID -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Regional Performance Summary</h3>
+              <span class="hint">RTO rates & delivery speed by region</span>
+            </div>
+            <div class="card-body" style="display:flex; flex-direction:column; justify-content:center;">
+              <div class="zone-grid" id="geoZoneGrid"></div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- TOP PRODUCTS TABLE -->
-      <div class="card">
-        <div class="card-header">
-          <h3>Top 10 Products by Revenue</h3>
-          <span class="hint">Return rate &gt; 10% flagged red · Margin &gt; 70% green</span>
+      <!-- SUBPAGE: CATEGORY -->
+      <div class="subpage" id="subpage-category">
+        <div class="analytics-grid-2">
+          <!-- CATEGORY CONTRIBUTION -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Category Share of Revenue</h3>
+              <span class="hint">Sales volume per catalog category</span>
+            </div>
+            <div class="card-body">
+              <div class="chart-box">
+                <canvas id="categoryShareChart"></canvas>
+              </div>
+            </div>
+          </div>
+          <!-- CATEGORY MARGIN SCATTER -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Margin vs. Sales Analysis</h3>
+              <span class="hint">Category profitability matrix (Gross Revenue vs Net Margin %)</span>
+            </div>
+            <div class="card-body">
+              <div class="chart-box">
+                <canvas id="categoryScatterChart"></canvas>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="table-wrap">
-          <table id="productsTable">
-            <thead>
-              <tr>
-                <th data-key="rank" data-type="num" class="sortable">
-                  Rank <span class="sort-ind"></span>
-                </th>
-                <th data-key="name" data-type="str" class="sortable">
-                  Product Name <span class="sort-ind"></span>
-                </th>
-                <th data-key="category" data-type="str" class="sortable">
-                  Category <span class="sort-ind"></span>
-                </th>
-                <th data-key="units" data-type="num" class="sortable num">
-                  Units Sold <span class="sort-ind"></span>
-                </th>
-                <th data-key="revenue" data-type="num" class="sortable num">
-                  Revenue <span class="sort-ind"></span>
-                </th>
-                <th data-key="returnRate" data-type="num" class="sortable num">
-                  Return Rate <span class="sort-ind"></span>
-                </th>
-                <th data-key="margin" data-type="num" class="sortable num">
-                  Margin % <span class="sort-ind"></span>
-                </th>
-              </tr>
-            </thead>
-            <tbody id="productsTableBody"></tbody>
-          </table>
+
+        <!-- CATEGORY DETAIL TABLE -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Category Performance Breakdown</h3>
+            <span class="hint">Gross vs Net sales, cogs, returns, and margin</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th class="num">Items Tracked</th>
+                  <th class="num">Gross Sales</th>
+                  <th class="num">Returns Value</th>
+                  <th class="num">Net Revenue</th>
+                  <th class="num">Net Margin %</th>
+                </tr>
+              </thead>
+              <tbody id="categoryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBPAGE: BRAND -->
+      <div class="subpage" id="subpage-brand">
+        <div class="analytics-grid-2">
+          <!-- BRAND DISTRIBUTION -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Brand Revenue Contribution</h3>
+              <span class="hint">Brand concentration index</span>
+            </div>
+            <div class="card-body">
+              <div class="chart-box">
+                <canvas id="brandContributionChart"></canvas>
+              </div>
+            </div>
+          </div>
+          <!-- BRAND RETURNS CHART -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Brand Return Rates</h3>
+              <span class="hint">Return rate % vs gross revenue</span>
+            </div>
+            <div class="card-body">
+              <div class="chart-box">
+                <canvas id="brandReturnsChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BRAND DETAIL TABLE -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Brand P&L Detail</h3>
+            <span class="hint">Summary of brand commercial metrics</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Brand Name</th>
+                  <th class="num">Items Tracked</th>
+                  <th class="num">Gross Sales</th>
+                  <th class="num">Returns Value</th>
+                  <th class="num">Net Revenue</th>
+                  <th class="num">Net Margin %</th>
+                </tr>
+              </thead>
+              <tbody id="brandTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBPAGE: PLATFORMS -->
+      <div class="subpage" id="subpage-platforms">
+        <div class="analytics-grid-2">
+          <!-- PLATFORM COMPARE GRAPH -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Platform Return Rates</h3>
+              <span class="hint">RTO & return comparison across portals</span>
+            </div>
+            <div class="card-body">
+              <div class="chart-box">
+                <canvas id="platformReturnChart"></canvas>
+              </div>
+            </div>
+          </div>
+          <!-- AOV BY CHANNEL -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Average Order Value (AOV) by Channel</h3>
+              <span class="hint">Basket size comparison</span>
+            </div>
+            <div class="card-body">
+              <div class="chart-box">
+                <canvas id="platformAOVChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PLATFORM DETAIL TABLE -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Platform Channel P&L Summary</h3>
+            <span class="hint">Comprehensive channel comparison</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Platform</th>
+                  <th class="num">GMV</th>
+                  <th class="num">Ad Spend</th>
+                  <th class="num">Net Profit</th>
+                  <th class="num">Net Margin %</th>
+                </tr>
+              </thead>
+              <tbody id="platformTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBPAGE: TRENDS -->
+      <div class="subpage" id="subpage-trends">
+        <!-- YoY TREND CHART -->
+        <div class="card section-gap">
+          <div class="card-header">
+            <h3>Year-over-Year (YoY) Sales Comparison</h3>
+            <span class="hint">Current Year vs Prior Year Monthly Performance</span>
+          </div>
+          <div class="card-body">
+            <div class="chart-box" style="height:350px;">
+              <canvas id="trendYoYChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEASONALITY INDEX TABLE -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Seasonality Performance Index</h3>
+            <span class="hint">Calculated seasonal sales multipliers</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th>Current Year Sales</th>
+                  <th>Prior Year Sales</th>
+                  <th>Growth YoY %</th>
+                  <th>Seasonal Index</th>
+                </tr>
+              </thead>
+              <tbody id="trendsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBPAGE: ACTION CENTER -->
+      <div class="subpage" id="subpage-actions">
+        <div class="card">
+          <div class="card-header">
+            <h3>Seller Intelligence Action Feed</h3>
+            <span class="hint">AI suggestions and operational warnings</span>
+          </div>
+          <div class="card-body">
+            <div class="action-alerts-feed" id="actionCenterAlerts"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -4595,6 +4968,435 @@ npm run db:reset      <span style="color:var(--color-text-faint)"># poora DB res
     });
   }
 
+  /* ===================== DEEP ANALYTICS CHARTS & PORTAL ===================== */
+  let activeSubtab = 'executive';
+  let geoCitiesChart = null;
+  let categoryShareChart = null;
+  let categoryScatterChart = null;
+  let brandContributionChart = null;
+  let brandReturnsChart = null;
+  let platformReturnChart = null;
+  let platformAOVChart = null;
+  let trendYoYChart = null;
+
+  let categoryData = [];
+  let brandData = [];
+  let geoCitiesData = [];
+  let geoZoneData = [];
+  let platformPLData = [];
+  let historicalTrendData = null;
+
+  function renderCategoryTab() {
+    const tb = $('#categoryTableBody');
+    if (!tb) return;
+    tb.innerHTML = categoryData
+      .map(
+        (c) => `
+      <tr>
+        <td><strong>${c.category}</strong></td>
+        <td class="num">${c.count}</td>
+        <td class="num cell-strong">${inr(c.gross)}</td>
+        <td class="num cell-muted">${inr(c.returns)}</td>
+        <td class="num cell-strong">${inr(c.net)}</td>
+        <td class="num ${c.margin >= 30 ? 'txt-green' : 'txt-red'}">${c.margin.toFixed(1)}%</td>
+      </tr>`
+      )
+      .join('');
+  }
+
+  function renderBrandTab() {
+    const tb = $('#brandTableBody');
+    if (!tb) return;
+    tb.innerHTML = brandData
+      .map(
+        (b) => `
+      <tr>
+        <td><strong>${b.brand}</strong></td>
+        <td class="num">${b.count}</td>
+        <td class="num cell-strong">${inr(b.gross)}</td>
+        <td class="num cell-muted">${inr(b.returns)}</td>
+        <td class="num cell-strong">${inr(b.net)}</td>
+        <td class="num ${b.margin >= 30 ? 'txt-green' : 'txt-red'}">${b.margin.toFixed(1)}%</td>
+      </tr>`
+      )
+      .join('');
+  }
+
+  function renderPlatformTab() {
+    const tb = $('#platformTableBody');
+    if (!tb) return;
+    tb.innerHTML = platformPLData
+      .map(
+        (p) => `
+      <tr>
+        <td><strong>${p.channel}</strong></td>
+        <td class="num cell-strong">${inr(p.gmv)}</td>
+        <td class="num cell-muted">${inr(p.adSpend)}</td>
+        <td class="num cell-strong">${inr(p.netProfit)}</td>
+        <td class="num ${p.margin >= 15 ? 'txt-green' : 'txt-red'}">${p.margin.toFixed(1)}%</td>
+      </tr>`
+      )
+      .join('');
+  }
+
+  function renderTrendsTabTable() {
+    const tb = $('#trendsTableBody');
+    if (!tb) return;
+    if (!historicalTrendData) return;
+    
+    tb.innerHTML = historicalTrendData.months
+      .map((m, i) => {
+        const cur = historicalTrendData.currentYear[i];
+        const pri = historicalTrendData.priorYear[i];
+        const growth = ((cur - pri) / pri) * 100;
+        const avg = historicalTrendData.currentYear.reduce((a, b) => a + b, 0) / 12;
+        const index = cur / avg;
+
+        return `
+      <tr>
+        <td><strong>${m}</strong></td>
+        <td class="num cell-strong">${inr(cur)}</td>
+        <td class="num cell-muted">${inr(pri)}</td>
+        <td class="num ${growth >= 0 ? 'txt-green' : 'txt-red'}">${growth.toFixed(1)}%</td>
+        <td class="num cell-strong">${index.toFixed(2)}x</td>
+      </tr>`;
+      })
+      .join('');
+  }
+
+  function renderActionCenterAlerts() {
+    const box = $('#actionCenterAlerts');
+    if (!box) return;
+
+    const alerts = [
+      { type: 'urgent', badge: 'Urgent', title: 'High Returns on Silk Saree Festive (Flipkart)', text: 'Return rate is currently 18.5%. Action recommended: Update size guide on the listing and upload a drape video.', action: 'Fix Listing' },
+      { type: 'warning', badge: 'Warning', title: 'Low Net Margin on Meesho', text: 'Meesho channels margins fell to 11.2% this week due to shipping cost deviations. Action recommended: Recalibrate Meesho pricing rule.', action: 'Adjust Pricing' },
+      { type: 'urgent', badge: 'Urgent', title: 'Stockout Risk: Wireless Earbuds Pro X1 (Amazon)', text: 'Only 3 days of inventory remaining. Velocity is 14 units/day. Action recommended: Reorder 294 units from Acoustic immediately.', action: 'Create PO' },
+      { type: 'info', badge: 'Info', title: 'High Channel Dependency Risk', text: 'Amazon currently accounts for 74.2% of your Net Revenue. Action recommended: Increase marketing spend on Flipkart to diversify.', action: 'Promote Flipkart' },
+    ];
+
+    box.innerHTML = alerts
+      .map(
+        (a) => `
+      <div class="alert-card ${a.type}">
+        <div style="flex:1;">
+          <div style="display:flex; align-items:center; gap:var(--space-2); margin-bottom:4px;">
+            <span class="alert-badge ${a.type}">${a.badge}</span>
+            <strong style="color:var(--color-text)">${a.title}</strong>
+          </div>
+          <p style="font-size:var(--text-sm); color:var(--color-text-muted); margin-bottom:8px;">${a.text}</p>
+          <button class="btn btn-ghost btn-sm" onclick="showToast('⚡ Action initiated: ${a.action}')">${a.action}</button>
+        </div>
+      </div>`
+      )
+      .join('');
+  }
+
+  function initSubpageCharts(subtab) {
+    if (subtab === 'executive') {
+      if (revenueChart) buildRevenueChart();
+    } else if (subtab === 'geography') {
+      buildGeographyCharts();
+    } else if (subtab === 'category') {
+      buildCategoryCharts();
+    } else if (subtab === 'brand') {
+      buildBrandCharts();
+    } else if (subtab === 'platforms') {
+      buildPlatformCharts();
+    } else if (subtab === 'trends') {
+      buildTrendsCharts();
+    } else if (subtab === 'actions') {
+      renderActionCenterAlerts();
+    }
+  }
+
+  function buildGeographyCharts() {
+    const ctx = $('#geoCitiesChart');
+    if (!ctx) return;
+    const labels = geoCitiesData.map(c => c.name);
+    const values = geoCitiesData.map(c => c.value);
+
+    if (geoCitiesChart) geoCitiesChart.destroy();
+    geoCitiesChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Revenue (₹)',
+          data: values,
+          backgroundColor: '#3b82f6',
+          borderRadius: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } },
+          x: { grid: { display: false }, ticks: { color: '#64748b' } }
+        }
+      }
+    });
+
+    const grid = $('#geoZoneGrid');
+    if (grid) {
+      grid.innerHTML = geoZoneData.map(z => {
+        const clr = z.cls === 'good' ? 'txt-green' : z.cls === 'avg' ? 'txt-yellow' : 'txt-red';
+        return `
+          <div class="zone-card">
+            <div class="zone-name">${z.name} Zone</div>
+            <div class="zone-value ${clr}">${z.rto}% RTO</div>
+            <div style="font-size:var(--text-xs); color:var(--color-text-muted)">Avg: ${z.avgDays} days</div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  function buildCategoryCharts() {
+    const ctxShare = $('#categoryShareChart');
+    if (ctxShare) {
+      const labels = categoryData.map(c => c.category);
+      const values = categoryData.map(c => c.net);
+      const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
+
+      if (categoryShareChart) categoryShareChart.destroy();
+      categoryShareChart = new Chart(ctxShare, {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data: values,
+            backgroundColor: colors,
+            borderWidth: 1,
+            borderColor: 'rgba(255,255,255,0.08)'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'right',
+              labels: { color: '#64748b', boxWidth: 10, font: { family: 'Inter', size: 12 } }
+            }
+          }
+        }
+      });
+    }
+
+    const ctxScatter = $('#categoryScatterChart');
+    if (ctxScatter) {
+      const scatterPoints = categoryData.map((c) => ({
+        x: c.gross,
+        y: c.margin,
+        label: c.category
+      }));
+
+      if (categoryScatterChart) categoryScatterChart.destroy();
+      categoryScatterChart = new Chart(ctxScatter, {
+        type: 'scatter',
+        data: {
+          datasets: [{
+            label: 'Categories',
+            data: scatterPoints,
+            backgroundColor: '#10b981',
+            pointRadius: 8,
+            pointHoverRadius: 10
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            tooltip: {
+              callbacks: {
+                label: (c) => {
+                  const pt = c.raw;
+                  return ` ${pt.label}: Revenue ₹${pt.x.toLocaleString('en-IN')}, Margin ${pt.y}%`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: { title: { display: true, text: 'Net Margin %', color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } },
+            x: { title: { display: true, text: 'Gross Revenue (₹)', color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } }
+          }
+        }
+      });
+    }
+  }
+
+  function buildBrandCharts() {
+    const ctxShare = $('#brandContributionChart');
+    if (ctxShare) {
+      const labels = brandData.map(b => b.brand);
+      const values = brandData.map(b => b.net);
+      const colors = ['#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#ef4444'];
+
+      if (brandContributionChart) brandContributionChart.destroy();
+      brandContributionChart = new Chart(ctxShare, {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data: values,
+            backgroundColor: colors,
+            borderWidth: 1,
+            borderColor: 'rgba(255,255,255,0.08)'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'right',
+              labels: { color: '#64748b', boxWidth: 10, font: { family: 'Inter', size: 12 } }
+            }
+          }
+        }
+      });
+    }
+
+    const ctxBar = $('#brandReturnsChart');
+    if (ctxBar) {
+      const labels = brandData.map(b => b.brand);
+      const values = brandData.map(b => b.returnRate);
+
+      if (brandReturnsChart) brandReturnsChart.destroy();
+      brandReturnsChart = new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Return Rate (%)',
+            data: values,
+            backgroundColor: '#f59e0b',
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } },
+            y: { grid: { display: false }, ticks: { color: '#64748b' } }
+          }
+        }
+      });
+    }
+  }
+
+  function buildPlatformCharts() {
+    const ctxReturn = $('#platformReturnChart');
+    if (ctxReturn) {
+      const labels = platformPLData.map(p => p.channel);
+      const values = [13.3, 10.5, 14.4];
+
+      if (platformReturnChart) platformReturnChart.destroy();
+      platformReturnChart = new Chart(ctxReturn, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Return Rate %',
+            data: values,
+            backgroundColor: ['#f97316', '#3b82f6', '#a855f7'],
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } },
+            x: { grid: { display: false }, ticks: { color: '#64748b' } }
+          }
+        }
+      });
+    }
+
+    const ctxAov = $('#platformAOVChart');
+    if (ctxAov) {
+      const labels = platformPLData.map(p => p.channel);
+      const values = platformPLData.map(p => Math.round(p.gmv / p.orders));
+
+      if (platformAOVChart) platformAOVChart.destroy();
+      platformAOVChart = new Chart(ctxAov, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'AOV (₹)',
+            data: values,
+            backgroundColor: '#10b981',
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } },
+            x: { grid: { display: false }, ticks: { color: '#64748b' } }
+          }
+        }
+      });
+    }
+  }
+
+  function buildTrendsCharts() {
+    const ctx = $('#trendYoYChart');
+    if (!ctx) return;
+    if (!historicalTrendData) return;
+
+    if (trendYoYChart) trendYoYChart.destroy();
+    trendYoYChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: historicalTrendData.months,
+        datasets: [
+          {
+            label: 'Current Year Sales (₹)',
+            data: historicalTrendData.currentYear,
+            borderColor: '#3b82f6',
+            backgroundColor: 'rgba(59, 130, 246, 0.05)',
+            fill: true,
+            tension: 0.4,
+            borderWidth: 2
+          },
+          {
+            label: 'Prior Year Sales (₹)',
+            data: historicalTrendData.priorYear,
+            borderColor: '#64748b',
+            backgroundColor: 'transparent',
+            fill: false,
+            tension: 0.4,
+            borderWidth: 2,
+            borderDash: [5, 5]
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: '#64748b' } }
+        },
+        scales: {
+          y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } },
+          x: { grid: { display: false }, ticks: { color: '#64748b' } }
+        }
+      }
+    });
+  }
+
   /* ===================== SKU DATA (PROFIT COMPASS) ===================== */
   const SKUS = [
     { name: 'Wireless Earbuds Pro X1', channel: 'Amazon', gross: 500, fee: 75, ship: 45, returns: 28, ads: 35, cogs: 180, net: 137, margin: 27.4 },
@@ -5818,7 +6620,10 @@ npm run db:reset      <span style="color:var(--color-text-faint)"># poora DB res
     if (tourStep >= TOUR.length) { endTour(); return; }
     showTourStep();
   }
-  function endTour() { $('#tourBackdrop').classList.remove('show'); }
+  function endTour() {
+    $('#tourBackdrop').classList.remove('show');
+    localStorage.setItem('es_tour_seen', 'true');
+  }
 
   /* ===================== RULE BUILDER + REFRESH ===================== */
   function openRuleBuilder() {
@@ -5916,6 +6721,22 @@ npm run db:reset      <span style="color:var(--color-text-faint)"># poora DB res
     renderWaterfall(selectedSku);
     renderMarginSummary();
     $('#chAll').classList.add('active');
+
+    // Analytics Sub-tab switching
+    $$('.analytics-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const subtab = tab.dataset.subtab;
+        activeSubtab = subtab;
+        $$('.analytics-tab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+
+        $$('.subpage').forEach((sp) => sp.classList.remove('active'));
+        $(`#subpage-${subtab}`).classList.add('active');
+
+        // Trigger chart rendering for specific subpage
+        initSubpageCharts(subtab);
+      });
+    });
 
     // Phase 2 renders
     renderInvGrid();
@@ -6065,6 +6886,23 @@ npm run db:reset      <span style="color:var(--color-text-faint)"># poora DB res
         renderProductsTable();
         apiTrend = d.trend;
         if (revenueChart) buildRevenueChart();
+
+        // Populate deep analytics datasets
+        categoryData = d.categories || [];
+        brandData = d.brands || [];
+        geoCitiesData = d.cities || [];
+        geoZoneData = d.zones || [];
+        platformPLData = d.channelPL || [];
+        historicalTrendData = d.historicalTrends || null;
+
+        // Render subpage tables
+        renderCategoryTab();
+        renderBrandTab();
+        renderPlatformTab();
+        renderTrendsTabTable();
+
+        // Build charts for the active subpage
+        initSubpageCharts(activeSubtab);
       }
     } catch (e) { console.warn('overview:', e.message); }
 
@@ -6213,7 +7051,9 @@ npm run db:reset      <span style="color:var(--color-text-faint)"># poora DB res
       setTimeout(() => $('#skeleton').remove(), 450);
       // First-visit onboarding tour (only when landing on Overview)
       if (!location.hash || location.hash === '#overview') {
-        setTimeout(startTour, 700);
+        if (!localStorage.getItem('es_tour_seen')) {
+          setTimeout(startTour, 700);
+        }
       }
     }, 1500);
   });
